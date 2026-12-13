@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: Editorial-Regular;
+  src: url('/fonts/editorial-regular.woff2') format('woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: Editorial-Medium;
+  src: url('/fonts/editorial-medium.woff2') format('woff2');
+  font-weight: 500;
+}

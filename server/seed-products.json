@@ -1,0 +1,328 @@
+[
+  {
+    "id": "ss-trench",
+    "name": "The Everyday Trench",
+    "subtitle": "Lightweight cotton twill",
+    "category": "Outerwear",
+    "price": 1890,
+    "originalPrice": 2190,
+    "rating": 4.9,
+    "reviewCount": 84,
+    "badge": "NEW DROP",
+    "fit": "Relaxed fit",
+    "featured": true,
+    "description": "A throw-on layer with a soft drape and a waist tie you can style your way.",
+    "details": [
+      "Cotton blend twill",
+      "Removable waist tie",
+      "Side pockets",
+      "Machine wash cold"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Sand",
+        "hex": "#C9B89D"
+      },
+      {
+        "name": "Ink",
+        "hex": "#26272B"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-knit",
+    "name": "Crochet Fringe Poncho",
+    "subtitle": "A soft statement layer",
+    "category": "Knitwear",
+    "price": 980,
+    "rating": 4.8,
+    "reviewCount": 126,
+    "badge": "BESTSELLER",
+    "fit": "Relaxed drape",
+    "featured": true,
+    "description": "An open crochet layer with a soft fringe finish. Made to throw over your everyday favourites.",
+    "details": [
+      "Open crochet texture",
+      "Fringed hem",
+      "Relaxed drape",
+      "Hand wash cold"
+    ],
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      {
+        "name": "Ivory",
+        "hex": "#E7DDCA"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-denim",
+    "name": "Patched Slim Jean",
+    "subtitle": "Denim with personality",
+    "category": "Trousers",
+    "price": 1120,
+    "rating": 4.8,
+    "reviewCount": 97,
+    "badge": "NEW DROP",
+    "fit": "Slim fit",
+    "featured": true,
+    "description": "A playful take on distressed denim with small patches and a worn-in wash.",
+    "details": [
+      "Cotton denim",
+      "Patch details",
+      "Five pocket design",
+      "Machine wash inside out"
+    ],
+    "sizes": [
+      "26",
+      "28",
+      "30",
+      "32",
+      "34"
+    ],
+    "colors": [
+      {
+        "name": "Washed Blue",
+        "hex": "#6C8196"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-shirt",
+    "name": "Sleeveless Cotton Top",
+    "subtitle": "Crisp and easy",
+    "category": "Tees",
+    "price": 780,
+    "rating": 4.7,
+    "reviewCount": 63,
+    "fit": "Relaxed fit",
+    "featured": true,
+    "description": "A clean sleeveless top with an easy shape for warm days and simple layers.",
+    "details": [
+      "Cotton blend",
+      "Sleeveless cut",
+      "Easy drape",
+      "Machine wash cold"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Cloud",
+        "hex": "#F5F0E8"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-bag",
+    "name": "Woven Mini Bag",
+    "subtitle": "A little colour goes a long way",
+    "category": "Accessories",
+    "price": 860,
+    "rating": 4.9,
+    "reviewCount": 52,
+    "badge": "LIMITED",
+    "fit": "One size",
+    "description": "A compact structured bag with a woven finish and warm orange tone.",
+    "details": [
+      "Woven exterior",
+      "Structured shape",
+      "Top handle",
+      "Wipe clean"
+    ],
+    "sizes": [
+      "ONE SIZE"
+    ],
+    "colors": [
+      {
+        "name": "Tangerine",
+        "hex": "#C87851"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-fleece",
+    "name": "Cropped Weekend Hoodie",
+    "subtitle": "A pop of sunshine",
+    "category": "Hoodies",
+    "price": 740,
+    "rating": 4.8,
+    "reviewCount": 112,
+    "fit": "Cropped fit",
+    "description": "A bright, playful hoodie for the days you want comfort with energy.",
+    "details": [
+      "Soft fleece feel",
+      "Cropped length",
+      "Relaxed hood",
+      "Machine wash cold"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Marigold",
+        "hex": "#D6A522"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-blazer",
+    "name": "Plaid Layering Coat",
+    "subtitle": "For every in-between day",
+    "category": "Outerwear",
+    "price": 1580,
+    "rating": 4.9,
+    "reviewCount": 71,
+    "fit": "Relaxed fit",
+    "description": "A long plaid layer that brings texture to a simple outfit.",
+    "details": [
+      "Woven plaid fabric",
+      "Longline shape",
+      "Layer-friendly fit",
+      "Dry clean recommended"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Deep Teal",
+        "hex": "#274348"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-tee",
+    "name": "Graphic Cotton Tee",
+    "subtitle": "A little edge, every day",
+    "category": "Tees",
+    "price": 380,
+    "rating": 4.8,
+    "reviewCount": 214,
+    "badge": "BESTSELLER",
+    "fit": "Classic relaxed fit",
+    "description": "An easy black graphic tee for effortless off-duty looks.",
+    "details": [
+      "Cotton jersey",
+      "Crew neck",
+      "Relaxed fit",
+      "Machine wash cold"
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#262629"
+      }
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1000&q=85"
+    ],
+    "department": "Girls",
+    "deliveryCharge": 30,
+    "returnEligible": true
+  },
+  {
+    "id": "ss-mens-shirt", "name": "The Everyday Oxford", "subtitle": "A crisp wardrobe staple",
+    "department": "Men", "category": "Tees", "price": 1290, "rating": 4.8, "reviewCount": 36,
+    "badge": "NEW DROP", "fit": "Regular fit", "featured": true,
+    "description": "An easy cotton shirt with a clean collar and room to move.",
+    "details": ["Breathable cotton", "Button front", "Machine wash cold"],
+    "sizes": ["S", "M", "L", "XL", "XXL"],
+    "colors": [{"name": "White", "hex": "#F2F0E9"}, {"name": "Navy", "hex": "#24364B"}],
+    "images": ["https://images.unsplash.com/photo-1598032895397-b9472444bf93?auto=format&fit=crop&w=1000&q=85"],
+    "deliveryCharge": 30, "returnEligible": true
+  },
+  {
+    "id": "ss-kids-knit", "name": "Little Days Knit", "subtitle": "Soft layers for play",
+    "department": "Kids", "category": "Knitwear", "price": 890, "rating": 4.9, "reviewCount": 22,
+    "fit": "Easy fit", "description": "A gentle knit for everyday adventures, made to layer comfortably.",
+    "details": ["Soft cotton blend", "Comfortable ribbed cuffs", "Gentle wash"],
+    "sizes": ["2-3Y", "4-5Y", "6-7Y", "8-9Y", "10-11Y"],
+    "colors": [{"name": "Oat", "hex": "#CDBEAA"}, {"name": "Sage", "hex": "#8C9A83"}],
+    "images": ["https://images.unsplash.com/photo-1503919005314-30d93d07d823?auto=format&fit=crop&w=1000&q=85"],
+    "deliveryCharge": 30, "returnEligible": true
+  },
+  {
+    "id": "ss-womens-layer", "name": "Soft Structure Blazer", "subtitle": "A polished light layer",
+    "department": "Women", "category": "Outerwear", "price": 2290, "rating": 4.9, "reviewCount": 43,
+    "featured": true, "fit": "Relaxed fit",
+    "description": "A softly tailored layer that brings shape to everyday dressing.",
+    "details": ["Lightweight woven cloth", "Relaxed shoulder", "Dry clean recommended"],
+    "sizes": ["XS", "S", "M", "L", "XL"],
+    "colors": [{"name": "Stone", "hex": "#BFB5A5"}, {"name": "Charcoal", "hex": "#444844"}],
+    "images": ["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1000&q=85"],
+    "deliveryCharge": 30, "returnEligible": true
+  }
+]
