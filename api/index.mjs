@@ -212,6 +212,19 @@ async function handle(request) {
   }
   if (path.startsWith('/seller/')) {
     if (!await isSeller(request)) return json(401, { error: 'Seller sign-in required.' });
+    if (request.method === 'POST' && path === '/seller/password') {
+      const input = await inputJson(request);
+      if (typeof input?.currentPassword !== 'string' || typeof input?.newPassword !== 'string' || input.newPassword.length < 12 || input.newPassword.length > 200) {
+        return json(400, { error: 'Use a new password of 12 to 200 characters.' });
+      }
+      const rows = await sql`SELECT salt, hash FROM ss_seller WHERE id = 1`;
+      if (!rows.length || !equalSecret(passwordHash(input.currentPassword, rows[0].salt).hash, rows[0].hash)) {
+        return json(403, { error: 'Current password is incorrect.' });
+      }
+      const credentials = passwordHash(input.newPassword);
+      await sql`UPDATE ss_seller SET salt = ${credentials.salt}, hash = ${credentials.hash} WHERE id = 1`;
+      return json(200, { ok: true });
+    }
     if (request.method === 'POST' && path === '/seller/images') return json(201, { url: await imageUpload(await inputJson(request)) });
     if (request.method === 'POST' && path === '/seller/products') {
       const product = { ...await validProduct(await inputJson(request)), id: randomUUID(), rating: 0, reviewCount: 0, createdAt: new Date().toISOString() };
