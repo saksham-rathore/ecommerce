@@ -22,6 +22,7 @@ async function ready() {
     await sql`CREATE TABLE IF NOT EXISTS ss_seller (id integer PRIMARY KEY CHECK (id = 1), email text NOT NULL, salt text NOT NULL, hash text NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_products (id text PRIMARY KEY, data jsonb NOT NULL, sort_order bigint NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_images (url text PRIMARY KEY)`;
+    await sql`CREATE TABLE IF NOT EXISTS ss_onboarding_images (id integer PRIMARY KEY CHECK (id = 1), images jsonb NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_meta (key text PRIMARY KEY)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_auth_attempts (ip_hash text PRIMARY KEY, attempts integer NOT NULL, window_start timestamptz NOT NULL)`;
     await sql.transaction([
@@ -172,6 +173,10 @@ async function handle(request) {
     const rows = await sql`SELECT data FROM ss_products ORDER BY sort_order ASC`;
     return json(200, { products: rows.map((row) => row.data) });
   }
+  if (request.method === 'GET' && path === '/onboarding-images') {
+    const rows = await sql`SELECT images FROM ss_onboarding_images WHERE id = 1`;
+    return json(200, { images: rows[0]?.images || [null, null, null] });
+  }
   if (request.method === 'GET' && path === '/seller/status') {
     const rows = await sql`SELECT id FROM ss_seller WHERE id = 1`;
     return json(200, { claimed: rows.length > 0 });
@@ -212,6 +217,18 @@ async function handle(request) {
   }
   if (path.startsWith('/seller/')) {
     if (!await isSeller(request)) return json(401, { error: 'Seller sign-in required.' });
+    if (request.method === 'PUT' && path === '/seller/onboarding-images') {
+      const images = (await inputJson(request))?.images;
+      if (!Array.isArray(images) || images.length !== 3) throw httpError(400, 'Choose exactly three banner slots.');
+      for (const url of images) {
+        if (url === null) continue;
+        if (typeof url !== 'string' || !(await sql`SELECT url FROM ss_images WHERE url = ${url}`).length) {
+          throw httpError(400, 'Upload banner images through Seller Studio.');
+        }
+      }
+      await sql`INSERT INTO ss_onboarding_images (id, images) VALUES (1, ${JSON.stringify(images)}::jsonb) ON CONFLICT (id) DO UPDATE SET images = EXCLUDED.images`;
+      return json(200, { images });
+    }
     if (request.method === 'POST' && path === '/seller/password') {
       const input = await inputJson(request);
       if (typeof input?.currentPassword !== 'string' || typeof input?.newPassword !== 'string' || input.newPassword.length < 12 || input.newPassword.length > 200) {

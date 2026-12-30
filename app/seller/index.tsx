@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, ArrowRight, LogOut, Plus, ShieldCheck, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, ArrowRight, ImagePlus, LogOut, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Alert, Platform, ScrollView, View } from 'react-native';
 import { Text, TextInput } from '@/components/AppText';
@@ -28,6 +28,7 @@ export default function SellerScreen() {
   const [password, setPassword] = useState('');
   const [setupKey, setSetupKey] = useState('');
   const [error, setError] = useState('');
+  const [inventorySearch, setInventorySearch] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -54,6 +55,14 @@ export default function SellerScreen() {
     }
   };
   useEffect(() => { load(); }, []);
+  const searchTerm = inventorySearch.trim().toLocaleLowerCase();
+  const filteredProducts = sellerProducts.filter((product) =>
+    [product.name, product.subtitle, product.department, product.category]
+      .filter(Boolean)
+      .join(' ')
+      .toLocaleLowerCase()
+      .includes(searchTerm)
+  );
 
   const submit = async () => {
     setBusy(true);
@@ -117,16 +126,21 @@ export default function SellerScreen() {
           <View className="flex-1 border-l border-white/30 pl-5"><Text className="text-[10px] tracking-[1.5px] font-bold text-white/70">FEATURED</Text><Text style={{ fontFamily: 'Lastik-Regular', fontSize: 32, color: '#FFFFFF', marginTop: 4 }}>{sellerProducts.filter((product) => product.featured).length}</Text></View>
         </View>
         <Text className="mt-4 text-xs text-charcoal leading-5">Manage images, sizes, colours, pricing and delivery from each listing. Buyer enquiries arrive at the store WhatsApp number.</Text>
+        <AnimatedPressable onPress={() => router.push('/seller/banners')} className="mt-5 bg-surface border border-hairline px-5 py-4 flex-row items-center justify-between">
+          <View className="flex-row items-center gap-3"><ImagePlus size={20} color="#9B7544" /><View><Text className="text-sm font-bold text-obsidian">Welcome banners</Text><Text className="text-xs text-ash mt-1">Edit the three opening images</Text></View></View><ArrowRight size={17} color="#1A1A1A" />
+        </AnimatedPressable>
         <View className="mt-7 flex-row items-end justify-between">
-          <View><Text className="text-[10px] tracking-[2px] text-terracotta font-bold">YOUR INVENTORY</Text><Text style={{ fontFamily: 'Lastik-Regular', fontSize: 26, lineHeight: 32, color: '#1A1A1A' }}>{sellerProducts.length} products</Text></View>
+          <View><Text className="text-[10px] tracking-[2px] text-terracotta font-bold">YOUR INVENTORY</Text><Text style={{ fontFamily: 'Lastik-Regular', fontSize: 26, lineHeight: 32, color: '#1A1A1A' }}>{searchTerm ? `${filteredProducts.length} of ${sellerProducts.length} products` : `${sellerProducts.length} products`}</Text></View>
         </View>
         {!!catalogError && <AnimatedPressable onPress={refresh} className="mt-3 border-l-2 border-terracotta pl-3 py-1"><Text className="text-xs text-terracotta">Catalog unavailable. Tap to retry.</Text></AnimatedPressable>}
         <AnimatedPressable onPress={() => router.push('/seller/product')} className="mt-5 bg-obsidian px-5 py-4 flex-row items-center justify-between">
           <View className="flex-row items-center gap-2"><Plus size={18} color="#FFFFFF" /><Text className="text-sm font-bold text-white">Add a product</Text></View><ArrowRight size={17} color="#FFFFFF" />
         </AnimatedPressable>
+        <View className="mt-5 bg-surface border border-hairline px-3 flex-row items-center gap-2"><Search size={17} color="#777777" /><TextInput value={inventorySearch} onChangeText={setInventorySearch} placeholder="Search your products" autoCapitalize="none" autoCorrect={false} returnKeyType="search" className="flex-1 py-3 text-obsidian" accessibilityLabel="Search inventory" />{inventorySearch.length > 0 && <AnimatedPressable onPress={() => setInventorySearch('')} accessibilityLabel="Clear search"><X size={17} color="#777777" /></AnimatedPressable>}</View>
         {sellerProducts.length === 0 && <Text className="mt-8 text-sm text-ash leading-6">Your uploaded products will appear here and in the buyer collection.</Text>}
         <View className="mt-5">
-          {sellerProducts.map((product) => <View key={product.id} className="flex-row gap-4 border-b border-hairline py-4">
+          {filteredProducts.length === 0 && sellerProducts.length > 0 && <Text className="py-6 text-sm text-ash">No products match “{inventorySearch}”.</Text>}
+          {filteredProducts.map((product) => <View key={product.id} className="flex-row gap-4 border-b border-hairline py-4">
             <Image source={{ uri: product.images[0] }} style={{ width: 72, height: 90 }} contentFit="cover" />
             <View className="flex-1 justify-between">
               <View><Text className="text-sm font-semibold text-obsidian" numberOfLines={2}>{product.name}</Text><Text className="text-xs text-ash mt-1">{product.department || 'Girls'} · {product.category} · {formatCurrency(product.price)}</Text><Text className="text-[11px] text-ash mt-1">Delivery {product.deliveryCharge ? `${formatCurrency(product.deliveryCharge)} per item` : 'free'} · within {product.deliveryDays ?? 7} days</Text></View>

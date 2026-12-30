@@ -40,6 +40,8 @@ test('only one seller can claim the account and only that seller can manage prod
     }
     assert.equal(ready, true, 'API started');
     assert.deepEqual((await call('/seller/status')).data, { claimed: false });
+    assert.deepEqual((await call('/onboarding-images')).data.images, [null, null, null]);
+    assert.equal((await call('/seller/onboarding-images', 'PUT', { images: [null, null, null] })).status, 401);
     const starterProducts = (await call('/products')).data.products;
     assert.equal(starterProducts.length, 11);
     assert.deepEqual(['Girls', 'Kids', 'Men', 'Women'].every((department) => starterProducts.some((product) => product.department === department)), true);
@@ -61,6 +63,11 @@ test('only one seller can claim the account and only that seller can manage prod
     Buffer.from('89504e470d0a1a0a', 'hex').copy(image);
     const upload = await call('/seller/images', 'POST', { mime: 'image/png', base64: image.toString('base64') }, token);
     assert.equal(upload.status, 201);
+    assert.equal((await call('/seller/onboarding-images', 'PUT', { images: ['https://example.com/banner.png', null, null] }, token)).status, 400);
+    const banners = [upload.data.url, null, null];
+    assert.equal((await call('/seller/onboarding-images', 'PUT', { images: banners }, token)).status, 200);
+    assert.deepEqual((await call('/onboarding-images')).data.images, banners);
+    assert.deepEqual(JSON.parse(readFileSync(join(dataDir, 'store.json'), 'utf8')).onboardingImages, banners);
     const product = {
       name: 'Cotton Day Dress', subtitle: 'An easy favourite', category: 'Tees', department: 'Girls', price: 490, deliveryCharge: 49, returnEligible: true,
       description: 'A soft cotton piece for warm days.', fit: 'Relaxed fit',

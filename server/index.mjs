@@ -159,6 +159,16 @@ function imageUpload(input) {
   writeFileSync(join(uploadsDir, filename), bytes, { flag: 'wx' });
   return '/uploads/' + filename;
 }
+function validOnboardingImages(input) {
+  if (!Array.isArray(input?.images) || input.images.length !== 3) throw new Error('Choose exactly three banner slots.');
+  for (const url of input.images) {
+    if (url === null) continue;
+    if (typeof url !== 'string' || !/^\/uploads\/[0-9a-f-]+\.(jpg|png|webp)$/.test(url) || !existsSync(join(dataDir, url.slice(1)))) {
+      throw new Error('Upload banner images through Seller Studio.');
+    }
+  }
+  return input.images;
+}
 
 const server = createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return reply(res, 204, {});
@@ -167,6 +177,7 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && path === '/health') return reply(res, 200, { ok: true });
     if (req.method === 'GET' && path === '/products') return reply(res, 200, { products: database.products });
+    if (req.method === 'GET' && path === '/onboarding-images') return reply(res, 200, { images: database.onboardingImages || [null, null, null] });
     if (req.method === 'GET' && path === '/seller/status') return reply(res, 200, { claimed: !!database.seller });
     if (req.method === 'GET' && path === '/seller/me') return isSeller(req) ? reply(res, 200, { email: database.seller.email }) : reply(res, 401, { error: 'Sign in required.' });
     if (req.method === 'GET' && /^\/uploads\/[0-9a-f-]+\.(jpg|png|webp)$/.test(path)) {
@@ -199,6 +210,12 @@ const server = createServer(async (req, res) => {
     }
     if (path.startsWith('/seller/')) {
       if (!isSeller(req)) return reply(res, 401, { error: 'Seller sign-in required.' });
+      if (req.method === 'PUT' && path === '/seller/onboarding-images') {
+        const images = validOnboardingImages(await body(req));
+        database.onboardingImages = images;
+        save();
+        return reply(res, 200, { images });
+      }
       if (req.method === 'POST' && path === '/seller/images') {
         const url = imageUpload(await body(req));
         return reply(res, 201, { url });

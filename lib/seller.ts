@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { apiRequest } from '@/lib/api';
 import { Product, ProductCategory, ProductDepartment } from '@/types/store';
+import { OnboardingImages } from '@/lib/onboardingBanners';
 
 const TOKEN_KEY = 'ss-seller-session';
 
@@ -48,6 +49,9 @@ export async function loginSeller(email: string, password: string) {
 }
 export async function uploadSellerImage(base64: string, mime: string, token: string) {
   return apiRequest<{ url: string }>('/seller/images', { method: 'POST', token, data: { base64, mime } });
+}
+export async function saveOnboardingImages(images: OnboardingImages, token: string) {
+  return apiRequest<{ images: OnboardingImages }>('/seller/onboarding-images', { method: 'PUT', token, data: { images } });
 }
 export async function saveSellerProduct(input: SellerProductInput, token: string, id?: string) {
   return apiRequest<{ product: Product }>(id ? `/seller/products/${id}` : '/seller/products', { method: id ? 'PUT' : 'POST', token, data: input });
