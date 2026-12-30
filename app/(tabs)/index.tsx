@@ -7,7 +7,7 @@ import { Platform, RefreshControl, useWindowDimensions, View } from 'react-nativ
 import Animated, { Extrapolation, FadeInDown, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedPressable } from '@/components/AnimatedPressable';
-import { Text } from '@/components/AppText';
+import { Text, TextInput } from '@/components/AppText';
 import { EditorialIcon } from '@/components/EditorialIcon';
 import { ProductCard } from '@/components/ProductCard';
 import { StoreSidebar } from '@/components/StoreSidebar';
@@ -43,6 +43,8 @@ export default function HomeScreen() {
   const wishlist = useStore((state) => state.wishlist);
   const toggleWishlist = useStore((state) => state.toggleWishlist);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [homeSearch, setHomeSearch] = useState('');
+  const submitSearch = () => router.push({ pathname: '/(tabs)/discover', params: { search: homeSearch.trim() } });
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => { scrollY.value = event.contentOffset.y; });
   const imageMotion = useAnimatedStyle(() => ({
@@ -67,7 +69,10 @@ export default function HomeScreen() {
         <Text style={{ fontFamily: faceMedium, fontSize: 22, letterSpacing: 1.2, color: '#1A1A1A' }}>SS</Text>
         <AnimatedPressable onPress={() => go('/(tabs)/profile')} accessibilityLabel="Account" className="w-11 h-11 items-end justify-center"><EditorialIcon name="account" size={21} /></AnimatedPressable>
       </View>
-      <AnimatedPressable onPress={() => go('/(tabs)/discover')} accessibilityLabel="Search the collection" className="mx-3 mb-3 h-11 rounded-full border border-[#AFAFAF] px-5 flex-row items-center justify-between"><Text style={{ fontFamily: face, fontSize: 12, color: '#666666' }}>Search the collection</Text><EditorialIcon name="search" size={17} /></AnimatedPressable>
+      <View className="mx-3 mb-3 h-11 rounded-full border border-[#AFAFAF] px-5 flex-row items-center justify-between">
+        <TextInput value={homeSearch} onChangeText={setHomeSearch} onSubmitEditing={submitSearch} returnKeyType="search" autoCorrect={false} placeholder="Search the collection" placeholderTextColor="#666666" accessibilityLabel="Search the collection" style={{ fontFamily: face, fontSize: 12, color: '#1A1A1A', flex: 1 }} />
+        <AnimatedPressable onPress={submitSearch} accessibilityLabel="Show search results" className="w-9 h-9 items-end justify-center"><EditorialIcon name="search" size={17} /></AnimatedPressable>
+      </View>
     </View>
     {catalogError && <AnimatedPressable onPress={() => void refreshCatalog()} className="px-5 py-3 border-b border-hairline bg-white"><Text className="text-xs text-obsidian underline">Live products unavailable. Tap to retry.</Text></AnimatedPressable>}
     <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} decelerationRate="normal" refreshControl={<RefreshControl refreshing={pullRefreshing} onRefresh={() => void refreshFromPull()} />}>

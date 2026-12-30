@@ -22,9 +22,9 @@ type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'rating';
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { category, department } = useLocalSearchParams<{ category?: ProductCategory; department?: DepartmentFilter }>();
+  const { category, department, search } = useLocalSearchParams<{ category?: ProductCategory; department?: DepartmentFilter; search?: string }>();
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(search || '');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>(category && CATEGORIES.includes(category) ? category : 'All');
   const [selectedDepartment, setSelectedDepartment] = useState<DepartmentFilter>(department || 'All');
   React.useEffect(() => {
@@ -36,6 +36,13 @@ export default function DiscoverScreen() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [viewTab, setViewTab] = useState<'catalog' | 'saved'>('catalog');
   const [menuOpen, setMenuOpen] = useState(false);
+  React.useEffect(() => {
+    if (search === undefined) return;
+    setQuery(search);
+    setSelectedCategory('All');
+    setSelectedDepartment('All');
+    setViewTab('catalog');
+  }, [search]);
 
   const wishlist = useStore((s) => s.wishlist);
   const toggleWishlist = useStore((s) => s.toggleWishlist);
