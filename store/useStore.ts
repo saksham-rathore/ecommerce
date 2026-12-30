@@ -19,6 +19,7 @@ import {
 export { calculateBagTotals, STANDARD_SHIPPING_FEE, STANDARD_DELIVERY_DAYS, TAX_RATE } from '@/utils/bagTotals';
 
 interface StoreState {
+  customer: { name: string; phone: string } | null;
   bag: BagItem[];
   wishlist: string[];
   recentlyViewed: string[];
@@ -26,6 +27,8 @@ interface StoreState {
   addresses: ShippingAddress[];
   selectedAddressId: string;
   orders: OrderRecord[];
+  setCustomer: (customer: { name: string; phone: string }) => void;
+  clearCustomer: () => void;
 
   addToBag: (product: Product, size: string, color: ProductColor, quantity?: number) => void;
   syncBagWithCatalog: (products: Product[], removeMissing?: boolean) => void;
@@ -54,6 +57,7 @@ const keepPromoIfEligible = (bag: BagItem[], promo: PromoCode | null): PromoCode
 export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
+      customer: null,
       bag: [],
       wishlist: [],
       recentlyViewed: [],
@@ -61,6 +65,8 @@ export const useStore = create<StoreState>()(
       addresses: DEFAULT_ADDRESSES,
       selectedAddressId: '',
       orders: [],
+      setCustomer: (customer) => set({ customer }),
+      clearCustomer: () => set({ customer: null }),
 
       addToBag: (product, size, color, quantity = 1) => {
         if (!product.sizes.includes(size) || !product.colors.some((item) => item.name === color.name && item.hex === color.hex) || !Number.isInteger(quantity) || quantity < 1) return;
