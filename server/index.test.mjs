@@ -40,6 +40,9 @@ test('only one seller can claim the account and only that seller can manage prod
     }
     assert.equal(ready, true, 'API started');
     assert.deepEqual((await call('/seller/status')).data, { claimed: false });
+    assert.equal((await call('/seller/customer-check-ins')).status, 401);
+    assert.equal((await call('/customer/check-in', 'POST', { name: 'A', phone: '123' })).status, 400);
+    assert.equal((await call('/customer/check-in', 'POST', { name: 'Asha Patel', phone: '919876543210' })).status, 201);
     assert.deepEqual((await call('/onboarding-images')).data.images, [null, null, null]);
     assert.equal((await call('/seller/onboarding-images', 'PUT', { images: [null, null, null] })).status, 401);
     const starterProducts = (await call('/products')).data.products;
@@ -51,6 +54,10 @@ test('only one seller can claim the account and only that seller can manage prod
     const registration = await call('/seller/register', 'POST', { email: 'owner@example.com', password: 'long-secret-password', setupKey });
     assert.equal(registration.status, 201);
     const token = registration.data.token;
+    const customers = await call('/seller/customer-check-ins', 'GET', undefined, token);
+    assert.equal(customers.status, 200);
+    assert.equal(customers.data.customers[0].name, 'Asha Patel');
+    assert.equal(customers.data.customers[0].phone, '919876543210');
     const starter = starterProducts[0];
     const starterEdit = await call(`/seller/products/${starter.id}`, 'PUT', { ...starter, price: starter.price + 10, deliveryCharge: 25, returnEligible: false }, token);
     assert.equal(starterEdit.status, 200, JSON.stringify(starterEdit.data));

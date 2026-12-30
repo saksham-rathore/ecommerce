@@ -23,6 +23,7 @@ async function ready() {
     await sql`CREATE TABLE IF NOT EXISTS ss_products (id text PRIMARY KEY, data jsonb NOT NULL, sort_order bigint NOT NULL)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_images (url text PRIMARY KEY)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_onboarding_images (id integer PRIMARY KEY CHECK (id = 1), images jsonb NOT NULL)`;
+    await sql`CREATE TABLE IF NOT EXISTS ss_customer_check_ins (id text PRIMARY KEY, name text NOT NULL, phone text NOT NULL, at timestamptz NOT NULL DEFAULT now())`;
     await sql`CREATE TABLE IF NOT EXISTS ss_meta (key text PRIMARY KEY)`;
     await sql`CREATE TABLE IF NOT EXISTS ss_auth_attempts (ip_hash text PRIMARY KEY, attempts integer NOT NULL, window_start timestamptz NOT NULL)`;
     await sql.transaction([
@@ -161,6 +162,13 @@ async function imageUpload(input) {
   return blob.url;
 }
 
+function validCustomer(input) {
+  const name = typeof input?.name === 'string' ? input.name.trim() : '';
+  const phone = typeof input?.phone === 'string' ? input.phone.replace(/\D/g, '') : '';
+  if (name.length < 2 || name.length > 80 || !/^91[6-9]\d{9}$/.test(phone)) throw httpError(400, 'Enter your name and a valid mobile number.');
+  return { name, phone };
+}
+
 async function handle(request) {
   if (request.method === 'OPTIONS') return json(204, {});
   await ready();
@@ -172,6 +180,12 @@ async function handle(request) {
   if (request.method === 'GET' && path === '/products') {
     const rows = await sql`SELECT data FROM ss_products ORDER BY sort_order ASC`;
     return json(200, { products: rows.map((row) => row.data) });
+  }
+  if (request.method === 'POST' && path === '/customer/check-in') {
+    const { name, phone } = validCustomer(await inputJson(request));
+    await sql`INSERT INTO ss_customer_check_ins (id, name, phone) VALUES (${randomUUID()}, ${name}, ${phone})`;
+    await sql`DELETE FROM ss_customer_check_ins WHERE id IN (SELECT id FROM ss_customer_check_ins ORDER BY at DESC OFFSET 100)`;
+    return json(201, { ok: true });
   }
   if (request.method === 'GET' && path === '/onboarding-images') {
     const rows = await sql`SELECT images FROM ss_onboarding_images WHERE id = 1`;
@@ -217,6 +231,10 @@ async function handle(request) {
   }
   if (path.startsWith('/seller/')) {
     if (!await isSeller(request)) return json(401, { error: 'Seller sign-in required.' });
+    if (request.method === 'GET' && path === '/seller/customer-check-ins') {
+      const rows = await sql`SELECT id, name, phone, at FROM ss_customer_check_ins ORDER BY at DESC LIMIT 20`;
+      return json(200, { customers: rows });
+    }
     if (request.method === 'PUT' && path === '/seller/onboarding-images') {
       const images = (await inputJson(request))?.images;
       if (!Array.isArray(images) || images.length !== 3) throw httpError(400, 'Choose exactly three banner slots.');

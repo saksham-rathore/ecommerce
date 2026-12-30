@@ -159,6 +159,12 @@ function imageUpload(input) {
   writeFileSync(join(uploadsDir, filename), bytes, { flag: 'wx' });
   return '/uploads/' + filename;
 }
+function validCustomer(input) {
+  const name = typeof input?.name === 'string' ? input.name.trim() : '';
+  const phone = typeof input?.phone === 'string' ? input.phone.replace(/\D/g, '') : '';
+  if (name.length < 2 || name.length > 80 || !/^91[6-9]\d{9}$/.test(phone)) throw new Error('Enter your name and a valid mobile number.');
+  return { name, phone };
+}
 function validOnboardingImages(input) {
   if (!Array.isArray(input?.images) || input.images.length !== 3) throw new Error('Choose exactly three banner slots.');
   for (const url of input.images) {
@@ -177,6 +183,12 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === 'GET' && path === '/health') return reply(res, 200, { ok: true });
     if (req.method === 'GET' && path === '/products') return reply(res, 200, { products: database.products });
+    if (req.method === 'POST' && path === '/customer/check-in') {
+      const customer = validCustomer(await body(req));
+      database.customerCheckIns = [{ ...customer, id: randomUUID(), at: new Date().toISOString() }, ...(database.customerCheckIns || [])].slice(0, 100);
+      save();
+      return reply(res, 201, { ok: true });
+    }
     if (req.method === 'GET' && path === '/onboarding-images') return reply(res, 200, { images: database.onboardingImages || [null, null, null] });
     if (req.method === 'GET' && path === '/seller/status') return reply(res, 200, { claimed: !!database.seller });
     if (req.method === 'GET' && path === '/seller/me') return isSeller(req) ? reply(res, 200, { email: database.seller.email }) : reply(res, 401, { error: 'Sign in required.' });
@@ -210,6 +222,7 @@ const server = createServer(async (req, res) => {
     }
     if (path.startsWith('/seller/')) {
       if (!isSeller(req)) return reply(res, 401, { error: 'Seller sign-in required.' });
+      if (req.method === 'GET' && path === '/seller/customer-check-ins') return reply(res, 200, { customers: (database.customerCheckIns || []).slice(0, 20) });
       if (req.method === 'PUT' && path === '/seller/onboarding-images') {
         const images = validOnboardingImages(await body(req));
         database.onboardingImages = images;

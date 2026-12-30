@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ArrowLeft, ArrowRight, ImagePlus, LogOut, Plus, Search, ShieldCheck, Trash2, X } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
-import { Alert, Platform, ScrollView, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, View } from 'react-native';
 import { Text, TextInput } from '@/components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +13,8 @@ import { apiRequest } from '@/lib/api';
 import { deleteSellerProduct, loginSeller, registerSeller, sellerSession } from '@/lib/seller';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { formatCurrency } from '@/utils/format';
+
+type CustomerCheckIn = { id: string; name: string; phone: string; at: string };
 
 export default function SellerScreen() {
   const router = useRouter();
@@ -29,6 +31,8 @@ export default function SellerScreen() {
   const [setupKey, setSetupKey] = useState('');
   const [error, setError] = useState('');
   const [inventorySearch, setInventorySearch] = useState('');
+  const [customerCheckIns, setCustomerCheckIns] = useState<CustomerCheckIn[]>([]);
+  const [customerError, setCustomerError] = useState('');
 
   const load = async () => {
     setLoading(true);
@@ -55,6 +59,23 @@ export default function SellerScreen() {
     }
   };
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    if (!signedIn) { setCustomerCheckIns([]); return; }
+    let active = true;
+    const loadCustomers = async () => {
+      try {
+        const token = await sellerSession.token();
+        if (!token) return;
+        const result = await apiRequest<{ customers: CustomerCheckIn[] }>('/seller/customer-check-ins', { token });
+        if (active) { setCustomerCheckIns(result.customers); setCustomerError(''); }
+      } catch {
+        if (active) setCustomerError('Could not load customer sign-ins.');
+      }
+    };
+    void loadCustomers();
+    const interval = setInterval(() => { void loadCustomers(); }, 20000);
+    return () => { active = false; clearInterval(interval); };
+  }, [signedIn]);
   const searchTerm = inventorySearch.trim().toLocaleLowerCase();
   const filteredProducts = sellerProducts.filter((product) =>
     [product.name, product.subtitle, product.department, product.category]
@@ -129,6 +150,16 @@ export default function SellerScreen() {
         <AnimatedPressable onPress={() => router.push('/seller/banners')} className="mt-5 bg-surface border border-hairline px-5 py-4 flex-row items-center justify-between">
           <View className="flex-row items-center gap-3"><ImagePlus size={20} color="#9B7544" /><View><Text className="text-sm font-bold text-obsidian">Welcome banners</Text><Text className="text-xs text-ash mt-1">Edit the three opening images</Text></View></View><ArrowRight size={17} color="#1A1A1A" />
         </AnimatedPressable>
+        <View className="mt-7">
+          <Text className="text-[10px] tracking-[2px] text-terracotta font-bold">CUSTOMER SIGN-INS</Text>
+          <Text className="mt-2 text-xs text-ash leading-5">Recent customers who entered their name and mobile number. Numbers are not verified.</Text>
+          {!!customerError && <Text className="mt-3 text-xs text-terracotta">{customerError}</Text>}
+          {customerCheckIns.length === 0 && !customerError && <Text className="mt-4 text-sm text-ash">No customer sign-ins yet.</Text>}
+          {customerCheckIns.slice(0, 5).map((customer) => <View key={customer.id} className="border-b border-hairline py-4 flex-row items-center justify-between gap-3">
+            <View className="flex-1"><Text className="text-sm font-semibold text-obsidian">{customer.name}</Text><Text className="text-xs text-ash mt-1">+{customer.phone} · {new Date(customer.at).toLocaleString()}</Text></View>
+            <AnimatedPressable onPress={() => void Linking.openURL(`https://wa.me/${customer.phone}`)} accessibilityLabel={`Chat with ${customer.name} on WhatsApp`} className="border border-hairline px-3 py-2"><Text className="text-xs font-bold text-obsidian">Chat</Text></AnimatedPressable>
+          </View>)}
+        </View>
         <View className="mt-7 flex-row items-end justify-between">
           <View><Text className="text-[10px] tracking-[2px] text-terracotta font-bold">YOUR INVENTORY</Text><Text style={{ fontFamily: 'Lastik-Regular', fontSize: 26, lineHeight: 32, color: '#1A1A1A' }}>{searchTerm ? `${filteredProducts.length} of ${sellerProducts.length} products` : `${sellerProducts.length} products`}</Text></View>
         </View>

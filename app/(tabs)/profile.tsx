@@ -9,6 +9,7 @@ import { EditorialIcon } from '@/components/EditorialIcon';
 import { StoreSidebar } from '@/components/StoreSidebar';
 import { StoreFooter } from '@/components/StoreFooter';
 import { Text, TextInput } from '@/components/AppText';
+import { apiRequest } from '@/lib/api';
 import { useCatalogStore } from '@/store/useCatalogStore';
 import { useStore } from '@/store/useStore';
 
@@ -23,14 +24,24 @@ export default function ProfileScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [loginError, setLoginError] = useState('');
-  const signIn = () => {
+  const [signingIn, setSigningIn] = useState(false);
+  const signIn = async () => {
+    if (signingIn) return;
     const cleanName = name.trim();
     const digits = phone.replace(/\D/g, '');
     const cleanPhone = digits.length === 10 ? `91${digits}` : digits;
     if (cleanName.length < 2 || cleanName.length > 80) { setLoginError('Enter your name (2 to 80 characters).'); return; }
     if (!/^91[6-9]\d{9}$/.test(cleanPhone)) { setLoginError('Enter a valid 10-digit mobile number.'); return; }
-    setCustomer({ name: cleanName, phone: cleanPhone });
+    setSigningIn(true);
     setLoginError('');
+    try {
+      await apiRequest('/customer/check-in', { method: 'POST', data: { name: cleanName, phone: cleanPhone } });
+      setCustomer({ name: cleanName, phone: cleanPhone });
+    } catch (cause) {
+      setLoginError(cause instanceof Error ? cause.message : 'Could not sign in. Try again.');
+    } finally {
+      setSigningIn(false);
+    }
   };
   const products = useCatalogStore((state) => state.products);
   const saved = products.filter((product) => wishlist.includes(product.id));
@@ -45,11 +56,11 @@ export default function ProfileScreen() {
           <Text className="text-xs text-ash mt-1">+{customer.phone}</Text>
           <AnimatedPressable onPress={clearCustomer} className="mt-4 self-start"><Text className="text-xs font-bold text-terracotta">Sign out</Text></AnimatedPressable>
         </> : <>
-          <Text className="text-sm text-charcoal leading-5 mt-3">Sign in with your name and mobile number. No password needed.</Text>
+          <Text className="text-sm text-charcoal leading-5 mt-3">Sign in with your name and mobile number. No password needed. We’ll share these details with the seller.</Text>
           <TextInput value={name} onChangeText={setName} placeholder="Your name" autoComplete="name" className="mt-4 border border-hairline bg-white px-4 py-3 text-obsidian" accessibilityLabel="Customer name" />
           <TextInput value={phone} onChangeText={setPhone} placeholder="Mobile number" keyboardType="phone-pad" autoComplete="tel" className="mt-3 border border-hairline bg-white px-4 py-3 text-obsidian" accessibilityLabel="Customer mobile number" />
           {!!loginError && <Text className="text-xs text-terracotta mt-3">{loginError}</Text>}
-          <AnimatedPressable onPress={signIn} className="mt-4 bg-obsidian px-5 py-4 items-center"><Text className="text-sm font-bold text-white">Continue</Text></AnimatedPressable>
+          <AnimatedPressable onPress={() => void signIn()} disabled={signingIn} className="mt-4 bg-obsidian px-5 py-4 items-center"><Text className="text-sm font-bold text-white">{signingIn ? 'Signing in…' : 'Continue'}</Text></AnimatedPressable>
         </>}
       </View>
       <View className="bg-obsidian px-5 py-6 flex-row items-end justify-between"><View><Text className="text-[10px] tracking-[2px] font-bold text-white/70">YOUR EDIT</Text><Text style={{ fontFamily: 'Lastik-Regular', fontSize: 29, color: '#FFFFFF', marginTop: 6 }}>{wishlist.length} saved {wishlist.length === 1 ? 'piece' : 'pieces'}</Text></View><Heart size={27} color="#FFFFFF" strokeWidth={1.4} /></View>
